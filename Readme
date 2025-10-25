@@ -1,0 +1,129 @@
+# 🏠 Real Estate AI Automation (n8n Workflows)
+
+This repository contains **two integrated n8n workflows** that automate a complete **AI-powered real estate recommendation system** — from Telegram chat input to HTML property listings with bank EMI suggestions and nearby amenities.
+
+---
+
+## 📘 Overview
+
+| Workflow | Name | Description |
+|-----------|------|-------------|
+| **Workflow 1** | 📨 Real Estate Telegram AI Agent | Handles Telegram user interaction — collects property requirements, triggers recommendation workflow, and delivers property results. |
+| **Workflow 2** | 🧠 Estate Recommendation Engine | Scrapes properties, filters using AI (Gemini), enriches with nearby amenities, generates styled HTML, and commits results to GitHub. |
+
+Together, these workflows automate the **entire property recommendation pipeline** from user query → AI-based selection → website-ready output.
+
+---
+
+## ⚙️ Workflow 1: Real Estate Telegram AI Agent
+
+### **Purpose**
+This workflow connects to Telegram and interacts with users to collect property preferences. It then triggers the **Estate Recommendation Engine** (Workflow 2) with collected details.
+
+### **Main Flow**
+1. **Telegram Trigger**  
+   Listens for user messages on Telegram (property queries).
+2. **User Input Parsing**  
+   Extracts required parameters:  
+   - Property Type (Buy/Rent)  
+   - City / Locality  
+   - Configuration (1BHK, 2BHK, etc.)  
+   - Furnishing Type  
+   - Budget  
+   - Recommendation Type (User preference)
+3. **Workflow Execution Node**  
+   Calls **Workflow 2** (`Estate Recommendation Engine`) and passes user inputs.
+4. **Response to User**  
+   Sends the AI-generated HTML result (property list with links and EMI info) back to the Telegram chat.
+
+---
+
+## 🧠 Workflow 2: Estate Recommendation Engine
+
+### **Purpose**
+This workflow processes incoming parameters, scrapes real estate listings, filters data using AI, fetches nearby amenities, and outputs a ready-to-deploy HTML property showcase.
+
+### **Main Flow**
+1. **Execute Workflow Trigger**  
+   Receives data from Workflow 1.
+2. **Generate 99acres Search Link**  
+   Dynamically builds a valid 99acres URL based on city, locality, property type, configuration, and budget.
+3. **Scrape Property Data (ScrapingBee API)**  
+   Scrapes property details like name, price, configuration, and image using the [ScrapingBee](https://www.scrapingbee.com/) API.
+4. **AI Property Filtering (Google Gemini)**  
+   Filters 30 scraped results down to **6 properties**:  
+   - 4 under-budget  
+   - 2 user-recommended  
+   Then, it generates full HTML including:
+   - Two sections (Under Budget / Recommended)  
+   - Embedded property cards with images, price, and location  
+   - Bank EMI calculator (for “Buy” type)  
+   - Nearby amenities list (schools, malls, hospitals)
+5. **Nearby Places (Serp API)**  
+   Fetches top nearby places dynamically using [SerpAPI](https://serpapi.com/).
+6. **Write Output to GitHub**  
+   Commits the generated HTML file (`index.html`) to the connected GitHub repository.
+
+---
+
+## 🔑 API & Credential Setup
+
+Before running the workflows, create credentials in **n8n Settings → Credentials** for:
+
+| Service | Type | Usage |
+|----------|------|-------|
+| **Telegram Bot** | `telegramTrigger` | Handles chat interaction |
+| **ScrapingBee** | `httpRequest` | Scrapes property listings |
+| **SerpAPI** | `httpRequest` | Fetches nearby amenities |
+| **GitHub** | `github` | Commits the generated HTML output |
+| **Google Gemini (LLM)** | `@n8n/n8n-nodes-langchain.agent` | Filters properties and generates HTML |
+
+> ⚠️ **Never hardcode your API keys** in the workflow. Always use n8n credentials or environment variables.
+
+---
+
+## 🧩 Input & Output
+
+### **Input (from Telegram / Workflow 1)**
+| Field | Example |
+|-------|----------|
+| Property Type | Buy |
+| City | Greater Noida |
+| Locality | Gaur City |
+| Configuration | 2 BHK |
+| Furnishing | Semi-Furnished |
+| Budget | 3 CR |
+| Recommendation | Family |
+
+### **Output (HTML Example)**
+- Fully responsive HTML page (`index.html`)
+- Two sections:
+  - 🏠 **Under Budget Properties**
+  - 💡 **Recommended Properties**
+- Property cards with:
+  - Name, Image, Price, Configuration, Furnishing
+  - EMI calculator section
+  - Nearby Places (schools, hospitals, malls)
+- Footer with bank home loan links (HDFC, SBI, Axis, ICICI)
+
+---
+
+## 🧮 EMI Calculation Formula
+
+For "Buy" type properties:
+
+\[
+EMI = \frac{P \times R \times (1 + R)^N}{(1 + R)^N - 1}
+\]
+
+Where:
+- **P** = Property price  
+- **R** = Monthly interest rate (annual rate / 12 / 100)  
+- **N** = Loan tenure (in months)
+
+The AI automatically computes and displays estimated EMI per property.
+
+---
+
+
+

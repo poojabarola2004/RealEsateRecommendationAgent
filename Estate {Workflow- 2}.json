@@ -1,0 +1,336 @@
+{
+  "name": "Estate",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "property"
+            },
+            {
+              "name": "budget",
+              "type": "any"
+            },
+            {
+              "name": "type"
+            },
+            {
+              "name": "city"
+            },
+            {
+              "name": "recommendation"
+            },
+            {
+              "name": "locality"
+            },
+            {
+              "name": "furnishing"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        -352
+      ],
+      "id": "891487d5-7eb1-4f6b-82bd-a458f748d6c9",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Property Data:  {{ $json.data }}\ncity:{{ $('When Executed by Another Workflow').item.json.city }}\nBudget:{{ $('When Executed by Another Workflow').item.json.budget }}\nType:{{ $('When Executed by Another Workflow').item.json.type }}\nlocality:{{ $('When Executed by Another Workflow').item.json.locality }}\nuser recommendation:{{ $('When Executed by Another Workflow').item.json.recommendation }}\nfurnishing:{{ $('When Executed by Another Workflow').item.json.furnishing }}",
+        "options": {
+          "systemMessage": "=You are a Real Estate Property Recommendation Agent.\n\n##Goal:\nGenerate valid HTML (starting with <!DOCTYPE html>) with embedded CSS. The design should be modern, clean, responsive, with rounded corners and hover shadows (similar to 99acres).\n\n##Inputs:\nProperty Data: name, title, location_name, price, area, config, available_from, features, Places_nearby, furnishing_details, image, url\n\nUser Inputs: Budget, City, Locality, Property Type (Buy/Rent), User Recommendation, Furnishing, Configuration\n\n##Instructions:\n\n1.Filter Properties based on user inputs:\nCity, Locality, Type, Furnishing, Configuration, Budget (≤ Budget),having valid image.\n\n2.Select 6 Properties:\n  \"4 Under Budget\"\n  \"2 User Recommendation\"\n\n3.Display for Each Property\n\nName\nShort Discrption, Location, \nPrice\nArea\nConfig\nFurnishing\nAvailable From\n3–5 Features\n3 Nearby Places (fetch dynamically using Serp API)\nImage \nURL\nIf Type = Buy:\nCalculate EMI:\nEMI = [P × R × (1 + R)^N] / [(1 + R)^N – 1]\nP = price, R = 8.5/12/100, N = 240\nSearch for banks offering the best home loan interest rates, and display the most suitable and valid bank link (HDFC, SBI, ICICI, Axis, etc.)\n\n##Layout:\n\nTwo sections:\n\n🏠 Under Budget Properties (4 cards)\n🌟 Recommended Properties (2 cards)\n\nResponsive card layout with hover shadows and rounded corners\n\n##Rules to follow:\n\n- Must start with <!DOCTYPE html>\n- Include full HTML + embedded CSS\n- Always Use Serp API to fetch images dynamically\n- Ensure all links and images are valid or have graceful fallbacks\n- Always show 6 properties data in output\n- Stricktly filter property based on user inputs always"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -352
+      ],
+      "id": "a7e2865b-df31-42b4-b2c0-3bac1c45bce2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        -112
+      ],
+      "id": "bb30a143-480f-4288-9e2f-75116b13e82d",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "n66wU5dglIXHNNoC",
+          "name": "Google Gemini(PaLM) Api account 11"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41a2fd0c-dd5a-4661-9b6d-36548edfa480",
+              "name": "link",
+              "value": "=https://www.99acres.com/search/property/{{$json.city.replaceAll(' ','%20')}}?&keyword={{$json.property.replaceAll(' ','%20')}}in%20{{ $json.locality .replaceAll(' ','%20')}}%20{{$json.city.replaceAll(' ','%20')}}%20%20to%20%20{{$json.type}}%20under%20{{$json.budget.replaceAll(' ','%20')}}%20&preference=S&area_unit=1&res_com=R\n\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        752,
+        -352
+      ],
+      "id": "ff883dc8-286b-41e8-9e5c-180a0019acaa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a933c884-c96f-4d6d-8bda-4feea9b88921",
+              "name": "cleanedHtml",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1776,
+        -352
+      ],
+      "id": "51e2b42c-3303-4594-ad17-387dd6f5bd9e",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "url": "https://app.scrapingbee.com/api/v1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "HFLJ528QBFXDSTLS6MII83BYY83X4TQOWS4DNMLD51AUY86NQBZAMWNBYE6LK8XQVFP9JQJ2TUFBOP9P"
+            },
+            {
+              "name": "url",
+              "value": "={{ $json.link }}"
+            },
+            {
+              "name": "render_js",
+              "value": "false"
+            },
+            {
+              "name": "ai_query",
+              "value": "Give+location+name%2C+title%2C+price%2C+area%2C+config%2C++available_from%2Cid+%3D+features%2CFeatures+%2C+Places_Nearby%2C+image%2C+url+of+any+30+properties+in+JSON%28you+can+add+null+if+not+present%29+"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        976,
+        -352
+      ],
+      "id": "3e4e8ed2-d3e1-492b-8f7a-215395a6e081",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "poojabarola2004",
+          "mode": "list",
+          "cachedResultName": "poojabarola2004",
+          "cachedResultUrl": "https://github.com/poojabarola2004"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "Property-Details",
+          "mode": "list",
+          "cachedResultName": "Property-Details",
+          "cachedResultUrl": "https://github.com/poojabarola2004/Property-Details"
+        },
+        "filePath": "index.html",
+        "fileContent": "={{ $json.output }}",
+        "commitMessage": "done"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        -352
+      ],
+      "id": "8a1aef83-61bd-4e2c-ad33-703ca50b7335",
+      "name": "Edit a file1",
+      "webhookId": "19849cb0-8991-4ccc-a9a8-7b0c631b239d",
+      "credentials": {
+        "githubApi": {
+          "id": "MMHgAXIprbafmQp8",
+          "name": "GitHub account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": "bac7cb82ffb909dc89ba1efc2da7eddfb7e4127f78acedc4d8aaec650b1383bc"
+            },
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', `Nearby places for each 6 property`, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        -144
+      ],
+      "id": "28516f8e-d993-48db-a0e2-333bb44d84dc",
+      "name": "Serp api"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "property": "2 BHK",
+          "budget": "3 CR",
+          "type": "buy",
+          "city": "Greater noida",
+          "recommendation": "hospital",
+          "locality": "alpha 2",
+          "furnishing": "semi"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit a file1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Serp api": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "819b7b4e-b002-49ea-aca3-7e12ab0da6a2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b881ec8a403390aa89bf3f41d63eab7bde2a3b46c41018de15dd9288db6b30f0"
+  },
+  "id": "YuyKZ3ldLvK46W9b",
+  "tags": []
+}

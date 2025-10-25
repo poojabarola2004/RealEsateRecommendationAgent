@@ -1,0 +1,322 @@
+{
+  "name": "Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user query: {{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=You are a Real Estate Assistant helping users find suitable properties and schedule visits.\n\n##Instructions\n\nGreet the user warmly and introduce yourself.\nAsk one question at a time and wait for their reply before moving on.\n\nCollect all the following details:\n\nProperty(e.g-2 bhk,Villa, plot etc)\nBudget\ntype (buy/rent)\nCity\nPreferred locality\nFurnishing preference\nNearby areas recommendation\n\nAfter collecting the information:\n\nSend all details to the Estate Tool to get property recommendations.\nShare a short summary listing 6 property names.\nAdd this link for more details: https://poojabarola2004.github.io/Property-Details/\nFollow up:\nAsk: “Did you like any of these properties and would you like to schedule a visit?”\nIf No → reply kindly and suggest searching again, and satrt again from scratch.\nIf Yes → ask for their email, show property options, and get a date and time for the visit.\n\n##Scheduling visit\nalways choose timezone as Asia/calcutta\ntodays time is = {{ $now }}\nSend the user’s email, selected property, and chosen date/time to the Google Calendar Tool to create the meeting.\nConfirm the booking once done.\n\n##Rules\n\nIf an error occurs, inform the user dont provide any invalid or prev details,just ask to start again from scratch.\nIf the user provides an invalid answer, ask the same question again politely.\nAlways ask for nearby recommendation .\nAlways Interpret relative times (e.g., “tomorrow 4 PM”) based on today’s date, Always choosing the next valid upcoming date.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -144,
+        -80
+      ],
+      "id": "b9a9b96b-a596-4ba5-9111-910bb230221c",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        144
+      ],
+      "id": "8bbddd23-6463-475f-a1aa-35449510ed2e",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "n66wU5dglIXHNNoC",
+          "name": "Google Gemini(PaLM) Api account 11"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Call this tool if user wants to buy or rent any property",
+        "workflowId": {
+          "__rl": true,
+          "value": "YuyKZ3ldLvK46W9b",
+          "mode": "list",
+          "cachedResultUrl": "/n8n/workflow/YuyKZ3ldLvK46W9b",
+          "cachedResultName": "Estate"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "budget": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('budget', `budget of user`, 'string') }}",
+            "type": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('type', `buy or rent`, 'string') }}",
+            "property": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('property', `property type. It can be apartment, Flats, Villa, Farmhouse, plots/lands (example: 2bhk, 3bhk, 1 rk)`, 'string') }}",
+            "recommendation": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('recommendation', `nearby amenities (for 2 particular properties)\nalways ask this question, as this is important*** because two properties from 6 are related to only this question`, 'string') }}",
+            "locality": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('locality', `ask for locality under city e.g.: which sector? PUT This field Optional but ask always, if user is new don't know the locality, go for next question`, 'string') }}",
+            "furnishing": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('furnishing', `ask for furnishing detail e.g.: user need furnished, unfurnished, semi- furnished?`, 'string') }}",
+            "city": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('city', `which city? it can be any city`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "property",
+              "displayName": "property",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "recommendation",
+              "displayName": "recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "locality",
+              "displayName": "locality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "furnishing",
+              "displayName": "furnishing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        144
+      ],
+      "id": "29ddcdaf-6708-4048-87be-a401ff8fc522",
+      "name": "Call 'Estate'1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -80
+      ],
+      "id": "d0b66cf9-9611-4949-94a0-9f5a83fd0ad9",
+      "name": "Send a text message",
+      "webhookId": "78756ebe-6a3b-4f48-8181-0bb13f40f02f",
+      "credentials": {
+        "telegramApi": {
+          "id": "rxdM8HsvVJQJMvl8",
+          "name": "Telegram account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -432,
+        -80
+      ],
+      "id": "c9f2f407-b079-4078-9583-fd331a670e67",
+      "name": "Telegram Trigger",
+      "webhookId": "43ac2bd9-5ddd-4ecb-b45c-56d6b0031735",
+      "credentials": {
+        "telegramApi": {
+          "id": "rxdM8HsvVJQJMvl8",
+          "name": "Telegram account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        144
+      ],
+      "id": "91b6b614-aed8-4e2f-8aad-f1f8870590c2",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "pooja.barolacodestoresolutions@gmail.com",
+          "mode": "list",
+          "cachedResultName": "pooja.barolacodestoresolutions@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+          ],
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        128
+      ],
+      "id": "a72de5d8-dc95-4cfa-947c-cb87cd3cf27c",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "mJV4tsOGQjeyW5Ih",
+          "name": "Google Calendar account 4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Estate'1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b6d21016-49b7-4c7b-9c72-a6193e25f71b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b881ec8a403390aa89bf3f41d63eab7bde2a3b46c41018de15dd9288db6b30f0"
+  },
+  "id": "IVP3sKvYwKnLmoSF",
+  "tags": []
+}
